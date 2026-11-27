@@ -60,8 +60,9 @@ async function clearBackdrops(page: Page): Promise<void> {
   }
 }
 
-// The agent's switch was renamed "Agent" -> "Flow Agent" (seen 2026-11-21); either name, and nothing else, is it.
-const agentToggle = (page: Page) => page.getByRole("button", { name: /^(Flow )?Agent$/ });
+// The agent's switch was renamed "Agent" -> "Flow Agent" (seen 2026-11-21) -> "Flow agent" (2026-11-27); either name,
+// in any capitalisation, and nothing else, is it. State: aria-pressed.
+const agentToggle = (page: Page) => page.getByRole("button", { name: /^(Flow )?agent$/i });
 
 // The agent's own image model, set to the newest Nano Banana like single images. Best effort: a batch never fails over it.
 // Since 2026-11-21 it is a radio group "Model" inside the "Image defaults" sub-panel (radios "🍌 Nano Banana 2.1" ...).
