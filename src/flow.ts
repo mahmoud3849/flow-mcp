@@ -1116,6 +1116,22 @@ async function showAllMedia(page: Page, thorough = false): Promise<void> {
   await clearBackdrops(page);
 }
 
+// 2026-10-19: Flow now opens every project with an "Untitled session" agent chat panel ("Hi <name>, What would you like
+// to create?") plus a "Got it" onboarding chip. While that panel is open the plain composer has no "Agent" toggle, so
+// every job died with `waiting for getByRole('button', { name: 'Agent', exact: true })`. Closing the panel brings the
+// composer back (its Agent toggle then reads aria-pressed=true, which runGeneration already switches off).
+// 2026-11-22: the composer toggle is now labelled "Flow Agent" (aria-label), so the exact "Agent" locator timed out
+// on every job; the Agent locators now accept both labels.
+async function closeSessionPanel(page: Page): Promise<void> {
+  const onboarding = page.getByRole("button", { name: /Got it, dismiss onboarding message/ });
+  if (await onboarding.isVisible().catch(() => false)) await onboarding.click({ timeout: 4000 }).catch(() => {});
+  const title = page.getByRole("heading", { name: /Untitled session|What would you like to create/ });
+  if (await title.first().isVisible().catch(() => false)) {
+    await page.getByRole("button", { name: "Close", exact: true }).first().click({ timeout: 5000 }).catch(() => {});
+    await pause(page, 1000);
+  }
+}
+
 async function ensureProjectGrid(page: Page): Promise<void> {
   await dismissOverlays(page);
   const root = page.url().match(/^https:\/\/[^/]+\/project\/[0-9a-f-]{36}/)?.[0];
@@ -1126,6 +1142,7 @@ async function ensureProjectGrid(page: Page): Promise<void> {
   }
   await showAllMedia(page, true);
   await pause(page, 800);
+  await closeSessionPanel(page);
   await scrollToTop(page);
 }
 
